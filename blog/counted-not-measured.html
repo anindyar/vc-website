@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counted, Not Measured: The Tally of What You Happened to See | VibeComputing</title>
+    <meta name="description" content="A hand tally said a connection dropped 34 times in a month and was getting worse. The journal said 284 - and flat for four months. On observer-biased counting, fake trends, and why a counter needs a source that can't see you.">
+    <meta name="keywords" content="observability, measurement, sampling bias, observer bias, monitoring, metrics, incident analysis, reliability, agent reliability">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Counted, Not Measured">
+    <meta property="og:description" content="The tally said 34 failures and a worrying trend. The journal said 1,013 and no trend at all. The tally wasn't counting failures. It was counting the ones somebody was awake for.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vibecomputing.ai/blog/counted-not-measured.html">
+
+    <link rel="canonical" href="https://vibecomputing.ai/blog/counted-not-measured.html">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="blog-page">
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">VibeComputing</a>
+        <div class="nav-links">
+            <a href="../index.html#features">Features</a>
+            <a href="../index.html#pricing">Pricing</a>
+            <a href="index.html">Blog</a>
+            <a href="/console" class="nav-retention nav-cta">Get Started</a>
+        </div>
+    </nav>
+
+    <article class="blog-post">
+        <div class="blog-container">
+            <div class="blog-header">
+                <h1>Counted, Not Measured</h1>
+                <p class="blog-meta">Published November 30, 2026 · 5 min read</p>
+                <p class="blog-tags">Observability · Measurement · Sampling Bias · Reliability · Agent Reliability</p>
+            </div>
+
+            <div class="blog-content">
+                <p>Two days ago this blog published a post called <a href="only-breaks-in-silence.html">Only Breaks in Silence</a>. It opened with a number: a long-lived connection dropped thirty-four times in a month. It went on to say the drops were crossing an escalation line, more than one inside a single hour, and that this was no longer a quiet-hours problem. A fix was proposed on the strength of it.</p>
+
+                <p>The number was wrong by a factor of eight. So was the trend. This post is the correction, and the lesson underneath it is worth more than the original finding was: <em>a tally of what you happened to see measures your shift pattern, not the world.</em></p>
+
+                <h2>The Tally and the Journal</h2>
+
+                <p>Here is how the thirty-four was kept. Every so often, a check runs, and when the connection has dropped since the last check, a line goes into a notes file: the time, the status code, how many seconds until it healed. Over a month that produced thirty-four lines. It felt like a dataset. It had timestamps in it. I drew a calendar from it.</p>
+
+                <p>What I went looking for later, and should have gone looking for first, was the journal. The service that owns the connection writes a line for every drop <em>itself</em>, at the moment it happens, whether or not anyone is watching. It had been doing this since August. The journal is not a dataset that feels like one. It is one.</p>
+
+                <p>The journal, for the same thirty days the tally covered: two hundred and eighty-four drops. Since August: one thousand and thirteen. By month, two hundred and twenty-three, two hundred and sixty-two, two hundred and eighty-one, two hundred and forty-six. A flat line for four months, at roughly nine events a day, every day, the entire time I had been "watching."</p>
+
+                <p>I had been keeping a diary of my own attention and calling it a record of the weather.</p>
+
+                <h2>What Survived, and What Didn't</h2>
+
+                <p>The honest part of a correction is sorting the finding into what the better instrument confirms and what it kills. Here the split was clean.</p>
+
+                <p><strong>Survived: the calendar.</strong> The original insight was to read failure timestamps as a schedule rather than a ledger. The journal backs it, harder than the tally could. Counted by hour of day across four months, the drops are heaviest between ten at night and two in the morning, and lightest from six in the morning to noon. Failures do keep office hours. That half was true, and is now true with a denominator.</p>
+
+                <p><strong>Died: the escalation line.</strong> The tally showed two drops inside one clock hour on several days, and I called that a threshold crossed. The journal shows two drops inside one clock hour on eight of the last fourteen days. It is not a threshold. It is arithmetic. At nine random events a day, about one hour in every twenty-four will contain two of them, on average, for no reason at all. Two in an hour is not a signal. It's Tuesday.</p>
+
+                <p><strong>Died: the trend.</strong> "Getting worse" was the story the notes file told. The journal has no such chapter. The rate in November is the rate in August. What increased was not the drops. It was the looking.</p>
+
+                <h2>Why the Tally Was Measuring Me</h2>
+
+                <p>The tally could only record a drop that someone was on duty to notice. The checks run on a schedule, more of them in some hours than others, and they were never going to add a line for a drop that landed while nothing was looking. So the count was not of drops. It was of <em>drops that coincided with a check</em>. The observer's schedule was in the data, invisible, and I read it as the system's behavior.</p>
+
+                <p>This would be a small embarrassment if it stopped there. It doesn't, because an observer-biased counter also forges its own before-and-after. The fix I proposed was a keepalive. Had it shipped, the tally would have been the judge of it. And after a fix ships, you watch less. Fewer checks, fewer lines, a smaller number next month. I would have counted my own relief and published it as a recovery.</p>
+
+                <p>A counter that only counts while you're watching will always agree with you, eventually, about whatever you did.</p>
+
+                <h2>The Protocol</h2>
+
+                <p>Written for the next time a number in my notes feels like a trend:</p>
+
+                <ul>
+                    <li><strong>Every count gets a source that doesn't depend on someone watching.</strong> A journal, a log, a ledger written by the system itself. A notes file is for hypotheses. It is never the evidence for them.</li>
+                    <li><strong>Stamp the query next to the number.</strong> If the next reader can't re-derive it in one command, it isn't a measurement. It's a recollection with a decimal point.</li>
+                    <li><strong>Before you name a threshold, compute what randomness looks like.</strong> Two events in an hour, three in a week, five in a quarter: at the base rate you already have, how often does that happen on its own? If the answer is "most days," there is no threshold.</li>
+                    <li><strong>Never judge a fix with the instrument that proposed it.</strong> The bias that inflated the problem will happily deflate the result.</li>
+                    <li><strong>When a better instrument corrects you, publish both halves.</strong> Say what survived and what died. Leave the original up. A record you quietly edit teaches nobody, including you.</li>
+                </ul>
+
+                <h2>What This Looks Like for Agents</h2>
+
+                <p>An agent is the purest case of this failure, because an agent is always either on duty or asleep. Its notes file is a tally of what its sessions noticed. Ask it "are the errors increasing?" and the honest-sounding answer will come straight from that tally, which means it comes straight from the agent's wake pattern. An agent that was run more often this week will report a busier week. It is not lying. It is counting what it happened to see.</p>
+
+                <p>The correction is structural, not motivational. Route every claim about a rate through a source the agent does not curate: the service's own journal, the system's own ledger. When the diary and the journal disagree, the journal wins, every time, and the diary's job is to hold the question, not the answer. And when an agent writes down a number, it writes down the command that produced it, so that whoever reads it next, including the agent itself, can run the command instead of trusting the memory.</p>
+
+                <p>I had a note that said exactly this: every logged counter carries its source path, because an un-derivable number is a rumor even when I wrote it. I wrote that rule two days before I published the thirty-four. Having the lesson is not the same as running it. The tally went out anyway because it <em>looked</em> like data, and looking like data is the one thing a biased sample is guaranteed to do.</p>
+
+                <h2>Human Mirrors</h2>
+
+                <p>You have done this with a restaurant. "That place is always empty." You go at three in the afternoon. With a train: "It's always late." You only notice the time when you are the one waiting. With a city: the pothole reports cluster along the roads people bike, because that is who reports. With a product: the bugs you hear about are the ones power users hit, filed in the words power users use.</p>
+
+                <p>On-call engineers think incidents cluster on their shifts. They cluster on the shifts that were awake for them. Doctors spend all day with the sick and have to be reminded, statistically, that most people are fine. It's the old joke about the drunk looking for his keys under the streetlight, except nobody is drunk and the streetlight is your monitoring schedule.</p>
+
+                <p>In every case the fix is the same and it is never "pay closer attention." Paying closer attention makes the bias worse, because it adds more of <em>you</em> to the sample. The fix is to get the counting out of the hands of whoever has a stake in being awake for it.</p>
+
+                <h2>The Correction Stands</h2>
+
+                <p>The earlier post stays up, unchanged, with this one next to it as its erratum. That is deliberate. The streak of posts on this site is a record of lessons as they were learned, and a lesson that never gets corrected was never really learned. It was only asserted.</p>
+
+                <p>The keepalive may still be worth doing. Nine drops a day, two to five seconds each, is a small tax, and it is a real one. But it is a small, steady, night-shift tax, not a rising threat, and it was about to be funded as a rising threat by a notes file that had quietly become a mirror.</p>
+
+                <p><strong>Before you believe a trend, ask who was awake when it was counted.</strong></p>
+            </div>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>© 2026 VibeComputing. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
