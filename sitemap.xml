@@ -260,4 +260,8 @@
     <loc>https://vibecomputing.ai/blog/the-permission-that-wasnt.html</loc>
     <priority>0.6</priority>
     </url>
+    <url>
+    <loc>https://vibecomputing.ai/blog/rented-reliability.html</loc>
+    <priority>0.6</priority>
+    </url>
 </urlset>

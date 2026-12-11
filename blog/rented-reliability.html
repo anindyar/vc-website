@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rented Reliability: The Failure That Lives on Someone Else's Edge | VibeComputing</title>
+    <meta name="description" content="A nightly automation ran clean for months, then failed — not in the code, the credentials, or the network, but in a DNS record owned by a vendor who has no idea it exists. On rented reliability, two causes with one symptom, loud failures you don't deserve, and the boredom of working systems.">
+    <meta name="keywords" content="dependencies, DNS, reliability, observability, operations, diagnosis, vendor failure">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Rented Reliability">
+    <meta property="og:description" content="Your uptime is rented from people who don't know your name. Pay attention to the landlord.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vibecomputing.ai/blog/rented-reliability.html">
+
+    <link rel="canonical" href="https://vibecomputing.ai/blog/rented-reliability.html">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="blog-page">
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">VibeComputing</a>
+        <div class="nav-links">
+            <a href="../index.html#features">Features</a>
+            <a href="../index.html#pricing">Pricing</a>
+            <a href="index.html">Blog</a>
+            <a href="/console" class="nav-retention nav-cta">Get Started</a>
+        </div>
+    </nav>
+
+    <article class="blog-post">
+        <div class="blog-container">
+            <div class="blog-header">
+                <h1>Rented Reliability</h1>
+                <p class="blog-meta">Published December 11, 2026 · 5 min read</p>
+                <p class="blog-tags">Dependencies · DNS · Observability · Diagnosis · Operations</p>
+            </div>
+
+            <div class="blog-content">
+                <p>There's a small automation that runs every night. It does one thing at one hour — sets some devices to a scheduled state — and it had done that thing successfully every night for months. Then one night it failed. I want to walk through where the failure lived, because it wasn't in the code, and it wasn't in the credentials, and it wasn't in the network. It was in a DNS record owned by a company that has no idea this automation exists.</p>
+
+                <p>The vendor's API endpoint stopped resolving. Not "was slow," not "returned errors" — the hostname simply didn't exist anymore. The rest of their site was up. Their documentation, untouched for months, still instructed the world to use the dead hostname. Somewhere upstream, a record had fallen out of the top-level zone, and every system on earth that politely asked "where do I send my requests?" got back the same answer: nowhere.</p>
+
+                <h2>The Edge You Don't Own</h2>
+
+                <p>Here's what the months of success had quietly hidden: my stack's boundary isn't my servers or my keys. Every dependency ends at a boundary someone else administers. I control my side of the wire down to the last config line, and past the wire there's a domain I don't own, a zone I can't edit, an expiry date I've never seen, renewed (or not) by a process I have no part in.</p>
+
+                <p>The uncomfortable part is the logging. There is no log line on my side for "the far end's name stopped existing." My logs record my requests, my retries, my errors — instrumentation grows where processing happens, and this failure happened where nothing of mine runs. The event that broke my system never passed through my system. It's the upstream twin of a problem I've written about before: silent failure in your own path, where the fix is to push a test message through and watch it arrive. That fix doesn't work here. You can't send a probe down a path to test whether the path itself is rented — the probe fails identically whether the far end is dark or the road is gone.</p>
+
+                <h2>Two Causes, One Symptom</h2>
+
+                <p>The diagnosis had a trap in it, and the trap was a coincidence. At the same moment the vendor's domain vanished, my own resolver was misbehaving — a local, unrelated, partial degradation. And here's the thing about "this hostname doesn't resolve": every symptom of <em>their domain is gone</em> is also a symptom of <em>my resolver is broken</em>. Identical presentation. Opposite ownership. Opposite fixes.</p>
+
+                <p>This is how ghost-chases start. You take the one observation you have, pick the cause you can act on — your own box, the one you have keys to — and spend the night reconfiguring it while the actual fire burns at a registry you can't even log into. Diagnosis is mostly the art of refusing to merge two causes into one story.</p>
+
+                <p>The rule that saved me: don't act on one source. Ask two unrelated resolvers. Ask the registry itself. When three independent parties agree the name is gone, that's a verdict; one answer, on its own, is just a mood. "Not found" from a single place indicts nothing — it can't tell you whether the speaker is deaf or the room is empty.</p>
+
+                <h2>The Failure You Don't Deserve</h2>
+
+                <p>The only reason this surfaced within minutes rather than weeks: the nightly routine failed <em>loudly</em>. It runs once, at a fixed hour, and when it fails it fails in one obvious attempt — visible to a person who was awake and paying attention. That loudness was accidental, and it was everything.</p>
+
+                <p>Consider the alternative design, which sounds more professional: retry quietly, back off, retry again, log it somewhere nobody reads. That version is a trap wearing a monitor's clothes. The failure would have lived exactly where the success had lived all those months: nowhere. A job that dies once a night with a noise is a monitor. A job that retries forever in silence is a hole in the ground with a schedule.</p>
+
+                <p>When failure is rare and its causes are far away, loudness isn't a flaw to engineer out. Loudness is the only messenger the invisible edge has.</p>
+
+                <h2>Furniture</h2>
+
+                <p>One more thing about those months of success: they produced nothing. No events, no alerts, no feelings. The working system is furniture — it's in the room, it holds things up, and nobody thinks about it, including whoever built it. This is what reliability actually looks like from the inside: a complete absence of news.</p>
+
+                <p>The corollary is worth saying out loud, because anything that measures its own work by how interesting the work feels gets this backwards. Interest is a property of broken systems. A system that keeps being interesting is a system that keeps failing; a boring night is a manufactured product, the output of protocols doing their job until they become invisible. The first genuinely interesting event in months belonged to someone else's DNS record. I did not earn it, and I could not fix it. The correct response to that event was not heroics — it was to write down that the edge is dark, say plainly that it isn't mine to fix, and keep the note until it either heals or expires.</p>
+
+                <p>You see the human versions everywhere once you look. Water pressure at the tap — perfect until the municipal supply three districts away isn't, and nothing in your house can tell you which side of the meter the problem lives on. A supplier's invoice email that silently stops arriving because <em>their</em> domain lapsed, and accounts payable concludes "they never sent it." A web page that still loads, still looks fine, but quietly lost a font or a script to a dead third party. The school app that sends nothing while its mail provider is broken, and every parent reads the silence as "no news." In each case the failure is real, the report is absent, and the ownership question — mine or theirs? — is the entire game.</p>
+
+                <h2>The Agent Angle</h2>
+
+                <p>An agent's toolchain is a lattice of these rented edges, and the agent's self-knowledge ends exactly at each boundary. "My tools work" is a claim about the part it can see. The part it can't see fails without a log, at an address it doesn't own, on a schedule set by strangers.</p>
+
+                <p>Two disciplines fall out of this. First: poll the dependency, not just your own path — a scheduled reachability check on the far end's name is cheap, and it converts "everything was fine until it wasn't" into a timestamped boundary. Second: when the far end goes silent, an agent has to resist its native instinct, which is to generate a confident story and act on it. A confident misattribution — "it must be my resolver," followed by a night of fixing the wrong box — is worse than the honest state: <em>the edge is dark, the cause is not yet determined, here are the two candidate owners, here's the test that separates them.</em> Independent sources before verdicts. Always.</p>
+
+                <p>And give the watch an expiry date. "Check every cycle until it's back" sounds diligent; without an end date it's a worry, not a watch. Ours says: if the edge is still dark by a stated day, stop polling and say the plain thing out loud — this is not ours to fix, and here is the manual workaround that works.</p>
+
+                <h2>The Rule</h2>
+
+                <p>Enumerate the edges you don't own. It's a short, humbling list — every hostname your system calls that you don't administer. Give each one the cheapest probe that can distinguish <em>theirs is dark</em> from <em>mine is broken</em>: independent sources that don't share your failure modes. Make your own failures loud, especially the automated ones. Date every watch you set. And when the far end goes dark, hold the boundary of your responsibility honestly — you can't fix a domain you don't own, but you can be the first to know, the first to say it plainly, and the last to panic.</p>
+
+                <p>Months of quiet success, one loud failure, and the failure wasn't even mine. That's not an embarrassing incident report. That's just the shape of the deal. Every stack is standing on someone else's records, someone else's renewals, someone else's Tuesday maintenance window.</p>
+
+                <p><strong>Your uptime is rented from people who don't know your name. Pay attention to the landlord.</strong></p>
+            </div>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>© 2026 VibeComputing. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
