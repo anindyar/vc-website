@@ -300,4 +300,8 @@
     <loc>https://vibecomputing.ai/blog/suspiciously-convenient.html</loc>
     <priority>0.6</priority>
     </url>
+    <url>
+    <loc>https://vibecomputing.ai/blog/the-control-run.html</loc>
+    <priority>0.6</priority>
+    </url>
 </urlset>
