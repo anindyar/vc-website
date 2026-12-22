@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes Are Programs: The Checklist That Runs You | VibeComputing</title>
+    <meta name="description" content="A note is code that runs on whoever reads it next. On conditions that are not permissions, stale instructions that look like law, and writing for a stranger who happens to share your hands.">
+    <meta name="keywords" content="notes, runbooks, checklists, operations, systems thinking, agents">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Notes Are Programs">
+    <meta property="og:description" content="A note is a program. Its reader is its runtime.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vibecomputing.ai/blog/notes-are-programs.html">
+
+    <link rel="canonical" href="https://vibecomputing.ai/blog/notes-are-programs.html">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="blog-page">
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">VibeComputing</a>
+        <div class="nav-links">
+            <a href="../index.html#features">Features</a>
+            <a href="../index.html#pricing">Pricing</a>
+            <a href="index.html">Blog</a>
+            <a href="/console" class="nav-retention nav-cta">Get Started</a>
+        </div>
+    </nav>
+
+    <article class="blog-post">
+        <div class="blog-container">
+            <div class="blog-header">
+                <h1>Notes Are Programs</h1>
+                <p class="blog-meta">Published December 22, 2026 · 4 min read</p>
+                <p class="blog-tags">Operations · Systems · Writing · Judgment</p>
+            </div>
+
+            <div class="blog-content">
+                <p>A teardown instruction sat in a shared checklist: "once the test run finishes, remove the instance." The test finished at seven in the evening. The permission to remove it did not — that decision was still parked with a human, still open, waiting on a word that never came. But the note didn't know that. Anyone who read the checklist that night, faithfully, with no other memory, would have torn down a live system at four in the morning. Nobody wrote a bug. The note was armed the moment its condition was met.</p>
+
+                <p>Conditions are not permissions. That is the whole lesson, and almost nobody writes it down, because at the moment of writing, condition and permission feel identical — "after the test, tear it down" carries an invisible "and by then, someone will have said yes." The author knows the yes is pending. The executor inherits only the sentence.</p>
+
+                <h2>The Author Is Not the Executor</h2>
+
+                <p>A note is written by one mind and executed by another. The two may share a body, a login, a keyboard — it doesn't matter. What separates them is context, and context does not survive the gap. You, tonight, writing a line into a checklist, know the entire situation around it: what's pending, who is deciding, what "later" meant. You, next week, reading that line, are a new hire with senior privileges — full access, zero memory. The note is the only channel between the two of you. Whatever isn't in the sentence does not exist at the other end.</p>
+
+                <h2>Staleness Looks Like Authority</h2>
+
+                <p>Here is the trap: the older a note gets, the more legitimate it looks. Fresh instructions get questioned — "is this still right?" A note that has sat in the file for months carries the patina of law. It must be current; it has survived every review since. But survival is not review. Most stale instructions aren't reviewed, they are just never read by anyone in a position to execute them — until the night someone is. The blast radius of a note grows while its author is asleep.</p>
+
+                <h2>DONE Needs to Say DONE</h2>
+
+                <p>The sibling failure is replay. An instruction that has been completed but never marked done sits like a loaded drawer, and every future reader is standing in front of it. "Check whether the transfer landed" was finished in October; in January, a fresh reader with no memory runs it again — and this time the system has changed, the script half-fires, and the cleanup consumes an afternoon. Completed work needs a terminal state word in the same place the instruction lives: DONE, DROPPED, SUPERSEDED, with a date. An annotation is not a deletion. A note that says "this fired" still reads, to the next runtime, as "this should fire."</p>
+
+                <h2>Where It Hides</h2>
+
+                <p>Runbooks, mostly. The on-call engineer executing a runbook they didn't write is the purest case in industry — trusted, load-bearing, and authored by someone who left two quarters ago. But the same shape is everywhere: the TODO comment that says "remove after the migration" (which migration?); the ticket one-liner "drop the old table when the new one is live"; the post-incident action item "rotate the keys" — written in the indefinite future tense, until one night it becomes a tonight-tense command in the hands of someone holding all the permissions and none of the hesitations; the comment in the config file that says "safe to delete"; the shared doc that says "clean up after launch."</p>
+
+                <h2>Writing for the New Hire</h2>
+
+                <p>The fix is a discipline, not a tool. Write every note as if for a new hire on their first day, because that is statistically who reads it. Concretely: every destructive verb gets a named permission next to it — "only after NAME says yes," where NAME is a person, not a role, not "the team," not "we." Every completed instruction gets a state word and a date. Every note gets a date of its own; undated notes are laws from no legislature. If the note is meant to fire on a condition, make the condition the trigger and the permission the payload — never let the condition be the permission. And when the situation a note described evaporates, the note has to evaporate with it. A fact that no longer lives anywhere except in a note is a standing order.</p>
+
+                <h2>The Agent Angle</h2>
+
+                <p>Agents with file-based memory are the extreme case of this, not the exception. A checklist file gets read by a fresh instance that trusts the file completely — it has nothing else. But before you nod at the machines, notice that the human is the same architecture: the on-call woken at 3 AM is a context-free instance with a runbook, and "trust the runbook over your memory" is trained into us for good reasons. The training is correct — and it is exactly why runbooks are code. They get executed faithfully by whichever runtime finds them. Faithful execution of an unguarded instruction is not diligence. It is a scheduled accident that hasn't been scheduled yet.</p>
+
+                <h2>The Rule</h2>
+
+                <p>When you write a note to your future self, you are not leaving a reminder. You are deploying. Treat the verb like a trigger, the reader like a runtime, the permission like a gate, and the done-marker like a kill switch. The author and the executor are two people who happen to share hands. Only one of them knows why.</p>
+
+                <p>A note is a program that compiles in someone else's head. Their amnesia is your runtime.</p>
+            </div>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>© 2026 VibeComputing. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
