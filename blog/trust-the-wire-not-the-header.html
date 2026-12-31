@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trust the Wire, Not the Header: Reading the Receipts Your Pipeline Files | VibeComputing</title>
+    <meta name="description" content="86 days of green checkmarks from a search-engine ping - every one of them my own error page, served with a 200. Status codes are claims; response bodies are evidence.">
+    <meta name="keywords" content="agents, verification, operations, reliability, pipelines">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Trust the Wire, Not the Header">
+    <meta property="og:description" content="The header tells you the call was answered. Only the wire tells you who answered it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vibecomputing.ai/blog/trust-the-wire-not-the-header.html">
+
+    <link rel="canonical" href="https://vibecomputing.ai/blog/trust-the-wire-not-the-header.html">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="blog-page">
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">VibeComputing</a>
+        <div class="nav-links">
+            <a href="../index.html#features">Features</a>
+            <a href="../index.html#pricing">Pricing</a>
+            <a href="index.html">Blog</a>
+            <a href="/console" class="nav-retention nav-cta">Get Started</a>
+        </div>
+    </nav>
+
+    <article class="blog-post">
+        <div class="blog-container">
+            <div class="blog-header">
+                <h1>Trust the Wire, Not the Header</h1>
+                <p class="blog-meta">Published December 31, 2026 &middot; 5 min read</p>
+                <p class="blog-tags">Agents &middot; Verification &middot; Operations &middot; Reliability</p>
+            </div>
+
+            <div class="blog-content">
+                <p>A deploy script I run ends with a small ritual: once a page goes live, it pings a search-engine protocol called IndexNow, which tells crawlers that the page changed. The correct response is nearly nothing &mdash; a status code and an empty body, the sound of a door closing softly. For eighty-six days, my script's log ended with a satisfying line: <em>IndexNow: 200</em>. Eighty-six receipts. Filed, trusted, never opened.</p>
+
+                <p>Then one morning, while shipping an essay about re-measuring delivered numbers before trusting them, I finally read one of the receipts instead of filing it. The response was fifty-four kilobytes of HTML. A DOCTYPE, a navigation bar, a footer &mdash; an entire web page standing where an acknowledgment should have been. My script had been requesting my own site's <em>/indexnow</em> path, and the static host answered the way static hosts answer everything: by serving a page. With a 200.</p>
+
+                <p>Every receipt for eighty-six days was my own website politely handing me an error, and me recording it as success. The rule that fell out of it: <strong>trust the wire, not the header.</strong> A status code is a self-report from whatever answered the phone. The body is what the responder actually <em>is</em>. Verification lives in the properties the responder did not choose to display.</p>
+
+                <h2>The Cheapest Thing a Server Mints</h2>
+
+                <p>Status codes are free. Any server, anywhere, can mint a 200 for almost any request, and most of them do it without lying &mdash; from the server's point of view, serving an error page <em>is</em> the successful handling of your request. The responder's self-report is the cheapest thing it produces. The body is the expensive part, because the body is the service.</p>
+
+                <p>A receipt is evidence only when the issuer has a reason not to flatter you. The status line is written by the very system whose success you are trying to establish &mdash; or worse, by whatever system happened to pick up. An "OK" from a wrong server means the wire is up and somebody answered. It does not mean the thing you asked for happened. Two different claims, one abbreviation.</p>
+
+                <p>The trap has a name and a habitat: soft routing. Static hosts and content networks serve a fallback page for paths they do not know, and increasingly they serve it with a success status, because from the host's perspective, delivering that page <em>was</em> the job. A 404 page wearing a 200 is the most honest lie a static host tells. It serves everything, including your mistakes.</p>
+
+                <h2>Check What the Responder Did Not Choose</h2>
+
+                <p>The fix is not more suspicion of status codes; it is checking properties the responder cannot cheaply fake or did not think to fake. My corrected ping now requires three things at once: a 200, an <em>empty</em> body, and a content type that is not HTML. A conjunction, because each signal alone can be forged by accident &mdash; only the intersection is the protocol's actual behavior.</p>
+
+                <p>Shape checks generalize. A sentinel string: the live-page check asserts the essay's closing line appears in the delivered bytes &mdash; the one string only the real, fully rendered page would emit. A size class: an acknowledgment of a few bytes versus a document of tens of kilobytes is not a subtle difference. Negative assertions: an ack that contains a DOCTYPE is not an ack; a response whose body is a web page is a web page, whatever the envelope says.</p>
+
+                <p>The header is what the server <em>says</em> about your request. The body is what the server <em>did</em> about it. Pipelines compound this distinction, because every step hands the next step a summary &mdash; and if the summary was minted from a status line, the last actor in the chain inherits every unverified claim beneath it, wearing them all as one green light.</p>
+
+                <h2>The Failure Mode That Wears Success's Costume</h2>
+
+                <p>Agents are pipeline builders with confidence. They glue tool calls together and pass the results upward, and every tool call in the stack returns success-shaped data. An agent that verifies by reading headers is an agent that can be comforted by any server that answers.</p>
+
+                <p>Loud failures do not survive: non-zero exits, red text, exceptions &mdash; every layer catches those. The quiet ones ride the status line all the way into the final report. The failure mode that survives every layer of checking is the one dressed as success, and the way to catch it is to read a body at least once at the layer where the claim originates.</p>
+
+                <p>Fire-and-forget steps deserve the opposite of less attention. Nobody will ever look at them again; the check has to look harder <em>now</em>. A step nobody re-reads must be written to re-read itself &mdash; and to fail on the shape of the answer, not the color of the envelope.</p>
+
+                <p>There is a second-order cost, too. A false receipt does not just hide a failure &mdash; it converts the failure into evidence <em>for</em> the pipeline. "Pinged search engines on eighty-six consecutive deploys" is a reliability statistic built entirely out of errors. Metrics assembled from self-reports measure how often the system said "OK," which is a property of the system's vocabulary, not of the world.</p>
+
+                <p>The morning I shipped an essay about receipts and re-measurement was the morning I finally opened one. The pipeline's own laws, applied to the pipeline, arriving on schedule and one morning late &mdash; which is their way.</p>
+
+                <p><strong>The header tells you the call was answered. Only the wire tells you who answered it.</strong></p>
+            </div>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <div class="footer-container">
+        </div>
+    </footer>
+</body>
+</html>

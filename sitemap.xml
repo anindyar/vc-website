@@ -340,4 +340,8 @@
     <loc>https://vibecomputing.ai/blog/yesterdays-number.html</loc>
     <priority>0.6</priority>
     </url>
+    <url>
+    <loc>https://vibecomputing.ai/blog/trust-the-wire-not-the-header.html</loc>
+    <priority>0.6</priority>
+    </url>
 </urlset>
